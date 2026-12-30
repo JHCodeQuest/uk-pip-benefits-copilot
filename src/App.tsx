@@ -8,6 +8,8 @@ import { calculateScores, createDefaultSession } from './engine/pipEngine';
 import type { ActivityResponse, AssessmentSession } from './types/pip';
 
 const STORAGE_KEY = 'uk-pip-benefits-copilot:v1';
+const FEEDBACK_URL =
+  'https://github.com/JHCodeQuest/uk-pip-benefits-copilot/issues/new?title=Feedback%3A%20&body=Please%20describe%20your%20suggestion%20or%20issue%20(please%20do%20not%20include%20personal%20medical%20details).';
 
 type Tab = 'eligibility' | 'activities' | 'summary';
 
@@ -129,6 +131,15 @@ export function App() {
                 <span>{isDark ? 'Light' : 'Dark'}</span>
               </button>
 
+              <a
+                href={FEEDBACK_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
+              >
+                Feedback ↗
+              </a>
+
               <button
                 type="button"
                 onClick={handleWipeData}
@@ -240,6 +251,14 @@ export function App() {
               className="underline underline-offset-4 hover:opacity-75"
             >
               Scope UK
+            </a>
+            <a
+              href={FEEDBACK_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4 hover:opacity-75"
+            >
+              Send feedback (GitHub) ↗
             </a>
           </div>
         </div>
