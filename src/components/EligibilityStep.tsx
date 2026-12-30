@@ -118,7 +118,7 @@ export function EligibilityStep({
                     className={`rounded-[3px] border px-4 py-2 text-sm transition ${
                       active
                         ? 'border-[var(--action-bg)] bg-[var(--action-bg)] font-medium text-[var(--action-fg)]'
-                        : 'border-[var(--rule)] bg-[var(--sheet)] text-[var(--ink)] hover:border-[var(--ink-muted)]'
+                        : 'border-[var(--control-border)] bg-[var(--sheet)] text-[var(--ink)] hover:border-[var(--rule-strong)]'
                     }`}
                   >
                     {opt.label}
@@ -230,7 +230,7 @@ export function EligibilityStep({
           value={session.conditionSummary}
           onChange={(e) => onChangeConditionSummary(e.target.value)}
           placeholder="e.g. Fibromyalgia (diagnosed 2022), severe anxiety, and chronic knee osteoarthritis causing daily pain, fatigue, and brain fog."
-          className="mt-3 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
+          className="mt-3 w-full rounded-[3px] border border-[var(--control-border)] bg-[var(--sheet)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
         />
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4">

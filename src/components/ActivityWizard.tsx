@@ -264,7 +264,7 @@ export function ActivityWizard({
                     className={`flex cursor-pointer items-start gap-3 rounded-[3px] border p-3.5 transition ${
                       checked
                         ? 'border-[var(--warn)] bg-[var(--warn-soft)]'
-                        : 'border-[var(--rule)] bg-[var(--sheet)] hover:border-[var(--ink-muted)]'
+                        : 'border-[var(--control-border)] bg-[var(--sheet)] hover:border-[var(--rule-strong)]'
                     }`}
                   >
                     <input
@@ -304,7 +304,7 @@ export function ActivityWizard({
                 value={current.frequencyNote}
                 onChange={(e) => patch({ frequencyNote: e.target.value })}
                 placeholder="e.g. 5–6 days a week"
-                className="mt-1.5 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[var(--control-border)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
               />
             </div>
 
@@ -317,7 +317,7 @@ export function ActivityWizard({
                 value={current.aidsUsed}
                 onChange={(e) => patch({ aidsUsed: e.target.value })}
                 placeholder="e.g. Perching stool, grab rail"
-                className="mt-1.5 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[var(--control-border)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {activity.exampleAids.map((aid) => (
@@ -325,7 +325,7 @@ export function ActivityWizard({
                     key={aid}
                     type="button"
                     onClick={() => appendAid(aid)}
-                    className="rounded-[2px] border border-[var(--rule)] bg-[var(--wash)] px-2 py-0.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    className="rounded-[2px] border border-[var(--control-border)] bg-[var(--wash)] px-2 py-0.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--ink)]"
                   >
                     + {aid}
                   </button>
@@ -342,7 +342,7 @@ export function ActivityWizard({
                 value={current.helpNeeded}
                 onChange={(e) => patch({ helpNeeded: e.target.value })}
                 placeholder="e.g. My partner reminds me to eat, checks the hob is off, or steadies me."
-                className="mt-1.5 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[var(--control-border)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
               />
             </div>
 
@@ -355,7 +355,7 @@ export function ActivityWizard({
                 value={current.badDayNote}
                 onChange={(e) => patch({ badDayNote: e.target.value })}
                 placeholder="e.g. Last week I dropped a hot pan due to hand tremors and had to rest for two hours."
-                className="mt-1.5 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[var(--control-border)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
               />
             </div>
           </div>
@@ -384,7 +384,7 @@ export function ActivityWizard({
             type="button"
             disabled={activeIndex === 0}
             onClick={() => onSelectIndex(activeIndex - 1)}
-            className="rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--ink-muted)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-[3px] border border-[var(--control-border)] bg-[var(--sheet)] px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--rule-strong)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             &larr; Previous
           </button>

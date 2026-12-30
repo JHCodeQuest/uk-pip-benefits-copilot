@@ -155,14 +155,14 @@ export function SummaryExport({
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--ink-muted)]"
+            className="rounded-[3px] border border-[var(--control-border)] bg-[var(--sheet)] px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--rule-strong)]"
           >
             Download Markdown
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--ink-muted)]"
+            className="rounded-[3px] border border-[var(--control-border)] bg-[var(--sheet)] px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--rule-strong)]"
           >
             Print / Save PDF
           </button>

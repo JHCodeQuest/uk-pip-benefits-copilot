@@ -8,6 +8,7 @@
   --wash: #b4c7bf;
   --wash-hover: #a7bdb4;
   --rule: #93aba1;
+  --control-border: #566b62;
   --rule-strong: #16132b;
   --ink: #16132b;
   --ink-secondary: #322f4a;
@@ -28,10 +29,11 @@
   --wash: #272246;
   --wash-hover: #312b56;
   --rule: #352f5c;
+  --control-border: #756f9e;
   --rule-strong: #c4d4cd;
   --ink: #eef3f1;
   --ink-secondary: #b7c4be;
-  --ink-muted: #8c88a8;
+  --ink-muted: #9d99b8;
   --action-bg: #c4d4cd;
   --action-bg-hover: #d7e3de;
   --action-fg: #16132b;
