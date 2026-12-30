@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Shield, Trash2 } from 'lucide-react';
+import { Monitor, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react';
 import { ActivityWizard } from './components/ActivityWizard';
 import { EligibilityStep } from './components/EligibilityStep';
 import { SummaryExport } from './components/SummaryExport';
+import { useTheme, type ThemePreference } from './hooks/useTheme';
 import { calculateScores, createDefaultSession } from './engine/pipEngine';
 import type { ActivityResponse, AssessmentSession } from './types/pip';
 
@@ -24,10 +25,17 @@ function loadSession(): AssessmentSession {
   return createDefaultSession();
 }
 
+const THEME_OPTIONS: { id: ThemePreference; label: string; icon: typeof Sun }[] = [
+  { id: 'light', label: 'Light theme', icon: Sun },
+  { id: 'dark', label: 'Dark theme', icon: Moon },
+  { id: 'system', label: 'System theme', icon: Monitor },
+];
+
 export function App() {
   const [session, setSession] = useState<AssessmentSession>(loadSession);
   const [tab, setTab] = useState<Tab>('eligibility');
   const [activeActivityIndex, setActiveActivityIndex] = useState(0);
+  const { preference, setPreference } = useTheme();
 
   useEffect(() => {
     try {
@@ -41,6 +49,9 @@ export function App() {
   }, [session]);
 
   const scores = calculateScores(session.responses);
+  const completedCount = Object.values(session.responses).filter(
+    (r) => r.selectedDescriptorId,
+  ).length;
 
   const handleUpdateResponse = (activityId: string, response: ActivityResponse) => {
     setSession((prev) => ({
@@ -67,46 +78,103 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-slate-900">
-      {/* Header */}
-      <header className="no-print border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F4C5C] text-white">
-              <Shield className="h-5 w-5" />
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-150">
+      {/* Top Bar — Quiet Chrome */}
+      <header className="no-print sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--accent-text)]">
+              <ShieldCheck className="h-4 w-4" />
             </div>
-            <div>
-              <p className="text-base font-bold leading-tight text-slate-900">
-                UK PIP &amp; Benefits Co-Pilot
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+                  UK PIP Co-Pilot
+                </span>
+                <span className="hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)] sm:inline-block">
+                  LOCAL-ONLY
+                </span>
+              </div>
+              <p className="hidden text-xs text-[var(--text-muted)] md:block">
+                DWP PIP2 drafting workbench &amp; UK benefits guide
               </p>
-              <p className="text-xs text-slate-500">Local-first drafting aid &bull; No data sent to servers</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 sm:flex">
-              <span>Daily Living: {scores.dailyLiving.points}pt</span>
-              <span className="text-slate-300">|</span>
-              <span>Mobility: {scores.mobility.points}pt</span>
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Live Tabular Score Readout */}
+            <div
+              className="flex items-center gap-2.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs tabular-nums"
+              title="Indicative points (8+ Standard, 12+ Enhanced)"
+            >
+              <span className="text-[var(--text-secondary)]">
+                DL{' '}
+                <strong className="font-semibold text-[var(--text-primary)]">
+                  {String(scores.dailyLiving.points).padStart(2, '0')}
+                </strong>
+              </span>
+              <span className="text-[var(--border-strong)]">/</span>
+              <span className="text-[var(--text-secondary)]">
+                MOB{' '}
+                <strong className="font-semibold text-[var(--text-primary)]">
+                  {String(scores.mobility.points).padStart(2, '0')}
+                </strong>
+              </span>
             </div>
+
+            {/* Segmented Theme Switcher */}
+            <div
+              role="group"
+              aria-label="Theme"
+              className="inline-flex items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5"
+            >
+              {THEME_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = preference === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-label={opt.label}
+                    aria-pressed={active}
+                    title={opt.label}
+                    onClick={() => setPreference(opt.id)}
+                    className={`rounded-[5px] p-1.5 transition ${
+                      active
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs ring-1 ring-[var(--border-hairline)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </button>
+                );
+              })}
+            </div>
+
             <button
               type="button"
               onClick={handleWipeData}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+              title="Wipe all saved answers from this browser"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-red-400/50 hover:text-red-600 dark:hover:text-red-400"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Wipe data
+              <span className="hidden sm:inline">Wipe</span>
             </button>
           </div>
         </div>
 
-        {/* Step Navigation */}
+        {/* Underline Step Navigation (Linear / Stripe style) */}
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <nav className="flex gap-2 overflow-x-auto pb-3" aria-label="Steps">
+          <nav className="-mb-px flex gap-6 overflow-x-auto" aria-label="Workspace steps">
             {[
-              { id: 'eligibility', label: '1. Eligibility & Mode' },
-              { id: 'activities', label: '2. 12 PIP Activities' },
-              { id: 'summary', label: '3. Draft, Evidence & Benefits' },
+              { id: 'eligibility', num: '01', label: 'Eligibility & Mode' },
+              {
+                id: 'activities',
+                num: '02',
+                label: 'PIP Activities',
+                meta: `${completedCount}/12`,
+              },
+              { id: 'summary', num: '03', label: 'Draft, Evidence & Benefits' },
             ].map((item) => {
               const active = tab === item.id;
               return (
@@ -114,13 +182,21 @@ export function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id as Tab)}
-                  className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-2.5 text-xs font-medium transition sm:text-sm ${
                     active
-                      ? 'bg-[#0F4C5C] text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'border-[var(--accent)] text-[var(--text-primary)]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {item.label}
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {item.num}
+                  </span>
+                  <span>{item.label}</span>
+                  {item.meta && (
+                    <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--text-secondary)]">
+                      {item.meta}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -128,8 +204,8 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      {/* Main Workspace */}
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         {tab === 'eligibility' && (
           <EligibilityStep
             session={session}
@@ -170,47 +246,44 @@ export function App() {
         )}
       </main>
 
-      {/* Footer / Legal Disclaimer */}
-      <footer className="no-print mt-12 border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-6 text-xs leading-relaxed text-slate-500 sm:px-6">
-          <p>
-            <strong>Important disclaimer:</strong> UK PIP &amp; Benefits Co-Pilot is a free,
-            independent drafting and educational tool—not official legal or welfare advice, and
-            not affiliated with the DWP. Only the DWP (or Social Security Scotland for Adult
-            Disability Payment) decides eligibility and awards.
+      {/* Minimal Civic Footer */}
+      <footer className="no-print mt-12 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs leading-relaxed text-[var(--text-secondary)] sm:px-6 md:flex-row md:items-center md:justify-between">
+          <p className="max-w-2xl">
+            <strong className="font-semibold text-[var(--text-primary)]">Independent drafting aid.</strong>{' '}
+            Not formal legal or welfare advice, and not affiliated with DWP or Social Security Scotland.
+            All answers remain in your browser.
           </p>
-          <p className="mt-2">
-            Free, confidential UK advice:{' '}
+          <div className="flex flex-wrap items-center gap-4 font-medium text-[var(--accent-text)]">
             <a
               href="https://www.citizensadvice.org.uk/benefits/sick-or-disabled-people-and-carers/pip/"
               target="_blank"
               rel="noreferrer"
-              className="font-medium text-[#0F4C5C] underline"
+              className="hover:underline"
             >
-              Citizens Advice PIP Guide
-            </a>{' '}
-            &bull;{' '}
+              Citizens Advice
+            </a>
             <a
               href="https://www.turn2us.org.uk/"
               target="_blank"
               rel="noreferrer"
-              className="font-medium text-[#0F4C5C] underline"
+              className="hover:underline"
             >
               Turn2us
-            </a>{' '}
-            &bull;{' '}
+            </a>
             <a
               href="https://www.scope.org.uk/advice-and-support/personal-independence-payment-pip"
               target="_blank"
               rel="noreferrer"
-              className="font-medium text-[#0F4C5C] underline"
+              className="hover:underline"
             >
               Scope UK
             </a>
-          </p>
+          </div>
         </div>
       </footer>
     </div>
   );
 }
+
 export default App;

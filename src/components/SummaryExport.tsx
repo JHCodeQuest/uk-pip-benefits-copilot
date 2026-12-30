@@ -4,7 +4,7 @@ import {
   Copy,
   Download,
   ExternalLink,
-  FileText,
+  FileJson,
   Printer,
   Upload,
 } from 'lucide-react';
@@ -16,7 +16,7 @@ import {
   getEvidenceChecklist,
   getRelatedBenefits,
 } from '../engine/pipEngine';
-import type { AssessmentSession, AwardTier } from '../types/pip';
+import type { AssessmentSession, AwardTier, ComponentScore } from '../types/pip';
 
 interface SummaryExportProps {
   session: AssessmentSession;
@@ -24,23 +24,81 @@ interface SummaryExportProps {
   onImportSession: (session: AssessmentSession) => void;
 }
 
-function tierBadge(tier: AwardTier) {
+function tierMeta(tier: AwardTier) {
   if (tier === 'enhanced') {
     return {
-      label: 'Enhanced Rate (Indicative)',
-      className: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+      label: 'ENHANCED (12+)',
+      badgeClass:
+        'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
     };
   }
   if (tier === 'standard') {
     return {
-      label: 'Standard Rate (Indicative)',
-      className: 'bg-teal-100 text-teal-900 border-teal-200',
+      label: 'STANDARD (8–11)',
+      badgeClass:
+        'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent-text)]',
     };
   }
   return {
-    label: 'Below 8-pt Threshold',
-    className: 'bg-slate-100 text-slate-700 border-slate-200',
+    label: 'BELOW THRESHOLD',
+    badgeClass:
+      'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]',
   };
+}
+
+function ThresholdMeter({ title, score }: { title: string; score: ComponentScore }) {
+  const meta = tierMeta(score.tier);
+  // Visual cap at 16 pts so 8 (50%) and 12 (75%) sit at clear geometric landmarks
+  const pct = Math.min(100, (score.points / 16) * 100);
+
+  return (
+    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+          {title}
+        </span>
+        <span className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${meta.badgeClass}`}>
+          {meta.label}
+        </span>
+      </div>
+
+      <div className="mt-3 flex items-baseline justify-between">
+        <p className="font-mono text-3xl font-bold tabular-nums text-[var(--text-primary)]">
+          {score.points}
+          <span className="ml-1.5 font-sans text-xs font-normal text-[var(--text-muted)]">
+            indicative pts
+          </span>
+        </p>
+        <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+          {score.answeredCount}/{score.totalActivities} answered
+        </span>
+      </div>
+
+      {/* Segmented Threshold Bar (8 = 50%, 12 = 75%) */}
+      <div className="mt-4">
+        <div className="relative h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+          <div
+            className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+            style={{ width: `${pct}%` }}
+          />
+          <div
+            className="absolute inset-y-0 left-1/2 w-px bg-[var(--border-strong)]"
+            title="8 pts: Standard Rate"
+          />
+          <div
+            className="absolute inset-y-0 left-3/4 w-px bg-[var(--border-strong)]"
+            title="12 pts: Enhanced Rate"
+          />
+        </div>
+        <div className="mt-1.5 flex justify-between font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+          <span>0</span>
+          <span>8 STD</span>
+          <span>12 ENH</span>
+          <span>16+</span>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function SummaryExport({
@@ -56,9 +114,6 @@ export function SummaryExport({
   const evidence = getEvidenceChecklist(session);
   const benefits = getRelatedBenefits(session, scores);
   const markdown = generateFullMarkdownExport(session);
-
-  const dailyBadge = tierBadge(scores.dailyLiving.tier);
-  const mobilityBadge = tierBadge(scores.mobility.tier);
 
   const handleCopyAll = async () => {
     await navigator.clipboard.writeText(markdown);
@@ -106,69 +161,38 @@ export function SummaryExport({
 
   return (
     <div className="space-y-8">
-      {/* Indicative Scorecards */}
+      {/* Threshold Scorecards */}
       <section className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-600 uppercase">Daily Living</h2>
-            <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${dailyBadge.className}`}>
-              {dailyBadge.label}
-            </span>
-          </div>
-          <p className="mt-3 text-4xl font-bold text-slate-900">
-            {scores.dailyLiving.points}{' '}
-            <span className="text-base font-normal text-slate-500">indicative points</span>
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            {scores.dailyLiving.answeredCount} of {scores.dailyLiving.totalActivities} activities
-            completed &bull; 8–11 Standard, 12+ Enhanced
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-600 uppercase">Mobility</h2>
-            <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${mobilityBadge.className}`}>
-              {mobilityBadge.label}
-            </span>
-          </div>
-          <p className="mt-3 text-4xl font-bold text-slate-900">
-            {scores.mobility.points}{' '}
-            <span className="text-base font-normal text-slate-500">indicative points</span>
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            {scores.mobility.answeredCount} of {scores.mobility.totalActivities} activities
-            completed &bull; 8–11 Standard, 12+ Enhanced
-          </p>
-        </div>
+        <ThresholdMeter title="Daily Living Component" score={scores.dailyLiving} />
+        <ThresholdMeter title="Mobility Component" score={scores.mobility} />
       </section>
 
-      {/* Export Action Bar */}
-      <section className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-900/15 bg-teal-50/60 p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2">
+      {/* Toolbar */}
+      <section className="no-print flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleCopyAll}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C5C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0b3a47]"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] dark:text-slate-950"
           >
-            {copiedAll ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copiedAll ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copiedAll ? 'Copied full draft' : 'Copy full draft'}
           </button>
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" />
             Download .md
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
           >
-            <Printer className="h-4 w-4" />
-            Print / Save PDF
+            <Printer className="h-3.5 w-3.5" />
+            Print / PDF
           </button>
         </div>
 
@@ -176,38 +200,42 @@ export function SummaryExport({
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
-            <FileText className="h-3.5 w-3.5" />
-            Save local backup
+            <FileJson className="h-3.5 w-3.5" />
+            Backup JSON
           </button>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]">
             <Upload className="h-3.5 w-3.5" />
-            Restore backup
+            Restore
             <input type="file" accept="application/json" onChange={handleImportJson} className="hidden" />
           </label>
         </div>
-        {importError && <p className="w-full text-xs font-medium text-red-700">{importError}</p>}
+
+        {importError && <p className="w-full text-xs font-medium text-red-500">{importError}</p>}
       </section>
 
-      {/* Full Printable PIP2 Draft */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-        <h2 className="text-xl font-bold text-slate-900">Your Structured PIP2 Draft</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Review every paragraph so it reflects your exact lived experience before copying onto
-          your official form.
-        </p>
+      {/* Structured PIP2 Document Table */}
+      <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+        <div className="border-b border-[var(--border-hairline)] px-5 py-4 sm:px-6">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Structured PIP2 Draft
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Verify every statement reflects your exact lived experience before submitting to DWP.
+          </p>
+        </div>
 
         {session.conditionSummary.trim() && (
-          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+          <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3.5 sm:px-6">
+            <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
               Conditions &amp; Overview
             </p>
-            <p className="mt-1 text-sm text-slate-800">{session.conditionSummary}</p>
+            <p className="mt-1 text-sm text-[var(--text-primary)]">{session.conditionSummary}</p>
           </div>
         )}
 
-        <div className="mt-6 space-y-4">
+        <div className="divide-y divide-[var(--border-hairline)]">
           {PIP_ACTIVITIES.map((activity, idx) => {
             const resp = session.responses[activity.id];
             const desc = activity.descriptors.find((d) => d.id === resp?.selectedDescriptorId);
@@ -217,107 +245,125 @@ export function SummaryExport({
             return (
               <div
                 key={activity.id}
-                className="print-break-inside-avoid rounded-xl border border-slate-200 p-4"
+                className="print-break-inside-avoid px-5 py-4 sm:px-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-slate-900">
-                    {activity.pip2Question}
-                  </h3>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+                      {activity.pip2Question}
+                    </span>
+                    {desc && (
+                      <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--text-secondary)]">
+                        {desc.id}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
                       {pts} pts
                     </span>
                     <button
                       type="button"
                       onClick={() => onEditActivity(idx)}
-                      className="no-print text-xs font-semibold text-[#0F4C5C] hover:underline"
+                      className="no-print text-xs font-medium text-[var(--accent-text)] hover:underline"
                     >
                       Edit
                     </button>
                   </div>
                 </div>
-                {desc && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Matched ({desc.id.toUpperCase()}): {desc.text}
-                  </p>
-                )}
-                <p className="mt-2 text-sm leading-relaxed text-slate-800">{draft}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {draft}
+                </p>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* Personalised Evidence Checklist */}
-      <section className="print-break-inside-avoid rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-        <h2 className="text-xl font-bold text-slate-900">Supporting Evidence Checklist</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Tailored to the answers you entered. You do not need every item—send copies, never
-          originals.
-        </p>
-        <div className="mt-4 space-y-3">
-          {evidence.map((item) => (
-            <label
-              key={item.id}
-              className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 hover:bg-slate-50"
-            >
-              <input
-                type="checkbox"
-                checked={Boolean(checkedEvidence[item.id])}
-                onChange={(e) =>
-                  setCheckedEvidence((prev) => ({ ...prev, [item.id]: e.target.checked }))
-                }
-                className="mt-1 h-4 w-4 rounded border-slate-300 accent-[#0F4C5C]"
-              />
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-900">{item.title}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${
-                      item.priority === 'essential'
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
-                    {item.priority}
-                  </span>
+      {/* Evidence Checklist + Related UK Benefits side by side on desktop */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="print-break-inside-avoid rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+          <div className="border-b border-[var(--border-hairline)] px-5 py-4">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Supporting Evidence Checklist
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              Tailored to your answers. Always send copies—never originals.
+            </p>
+          </div>
+          <div className="divide-y divide-[var(--border-hairline)]">
+            {evidence.map((item) => (
+              <label
+                key={item.id}
+                className="flex cursor-pointer items-start gap-3 px-5 py-3.5 transition hover:bg-[var(--bg-hover)]"
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(checkedEvidence[item.id])}
+                  onChange={(e) =>
+                    setCheckedEvidence((prev) => ({ ...prev, [item.id]: e.target.checked }))
+                  }
+                  className="mt-0.5 h-4 w-4 rounded accent-[var(--accent)]"
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-medium text-[var(--text-primary)]">
+                      {item.title}
+                    </span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                        item.priority === 'essential'
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {item.priority}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {item.reason}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-slate-600">{item.reason}</p>
-              </div>
-            </label>
-          ))}
-        </div>
-      </section>
+              </label>
+            ))}
+          </div>
+        </section>
 
-      {/* Related UK Benefits */}
-      <section className="no-print rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-        <h2 className="text-xl font-bold text-slate-900">Other UK Benefits &amp; Support to Check</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Based on your answers, these official UK entitlements may also be relevant.
-        </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {benefits.map((b) => (
-            <a
-              key={b.id}
-              href={b.url}
-              target="_blank"
-              rel="noreferrer"
-              className="group flex flex-col justify-between rounded-xl border border-slate-200 p-4 transition hover:border-[#0F4C5C] hover:bg-teal-50/30"
-            >
-              <div>
+        <section className="no-print rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+          <div className="border-b border-[var(--border-hairline)] px-5 py-4">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Related UK Benefits to Check
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              Official GOV.UK entitlements matched to your profile.
+            </p>
+          </div>
+          <div className="divide-y divide-[var(--border-hairline)]">
+            {benefits.map((b) => (
+              <a
+                key={b.id}
+                href={b.url}
+                target="_blank"
+                rel="noreferrer"
+                className="group block px-5 py-3.5 transition hover:bg-[var(--bg-hover)]"
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-slate-900 group-hover:text-[#0F4C5C]">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]">
                     {b.name}
                   </h3>
-                  <ExternalLink className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#0F4C5C]" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-text)]" />
                 </div>
-                <p className="mt-1 text-xs text-slate-600">{b.summary}</p>
-              </div>
-              <p className="mt-3 text-xs font-medium text-teal-900">{b.whyRelevant}</p>
-            </a>
-          ))}
-        </div>
-      </section>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {b.summary}
+                </p>
+                <p className="mt-1.5 font-mono text-[11px] text-[var(--accent-text)]">
+                  {b.whyRelevant}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
