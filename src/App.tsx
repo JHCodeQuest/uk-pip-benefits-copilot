@@ -88,6 +88,13 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[3px] focus:bg-[var(--action-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--action-fg)]"
+      >
+        Skip to main content
+      </a>
+
       {/* Masthead */}
       <header className="no-print border-b border-[var(--rule)] bg-[var(--paper)]">
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
@@ -144,6 +151,7 @@ export function App() {
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => setTab(item.id as Tab)}
                   className={`whitespace-nowrap border-b-2 py-3 text-sm transition ${
                     active
@@ -160,7 +168,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-12">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-5 py-10 focus:outline-none sm:px-8 sm:py-12">
         {tab === 'eligibility' && (
           <EligibilityStep
             session={session}

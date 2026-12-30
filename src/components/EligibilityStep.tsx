@@ -52,16 +52,22 @@ export function EligibilityStep({
 
       {/* Section 1: Claim Stage */}
       <section className="border-t border-[var(--rule)] pt-8">
-        <h2 className="font-serif text-xl font-medium text-[var(--ink)]">
+        <h2 id="claim-stage-heading" className="font-serif text-xl font-medium text-[var(--ink)]">
           1. What are you preparing for?
         </h2>
-        <div className="mt-4 divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+        <div
+          role="radiogroup"
+          aria-labelledby="claim-stage-heading"
+          className="mt-4 divide-y divide-[var(--rule)] border-y border-[var(--rule)]"
+        >
           {MODES.map((m) => {
             const active = session.mode === m.id;
             return (
               <button
                 key={m.id}
                 type="button"
+                role="radio"
+                aria-checked={active}
                 onClick={() => onChangeMode(m.id)}
                 className={`flex w-full items-start gap-4 px-2 py-4 text-left transition ${
                   active ? 'bg-[var(--wash)]' : 'hover:bg-[var(--wash)]/60'
@@ -98,8 +104,8 @@ export function EligibilityStep({
 
         <div className="mt-5 space-y-6">
           <div>
-            <p className="text-sm font-medium text-[var(--ink)]">Age group</p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
+            <p id="age-group-label" className="text-sm font-medium text-[var(--ink)]">Age group</p>
+            <div role="group" aria-labelledby="age-group-label" className="mt-2.5 flex flex-wrap gap-2">
               {[
                 { id: 'under_16', label: 'Under 16' },
                 { id: 'working_age', label: '16 to State Pension age' },
@@ -110,6 +116,7 @@ export function EligibilityStep({
                   <button
                     key={opt.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() =>
                       onChangeEligibility({
                         ageGroup: opt.id as EligibilityState['ageGroup'],

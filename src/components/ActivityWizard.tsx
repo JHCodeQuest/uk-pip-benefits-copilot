@@ -134,6 +134,7 @@ export function ActivityWizard({
                     <button
                       key={item.id}
                       type="button"
+                      aria-current={isActive ? 'step' : undefined}
                       onClick={() => onSelectIndex(idx)}
                       className={`flex w-full items-baseline justify-between gap-2 border-l-2 py-1.5 pl-3 pr-1 text-left text-xs transition ${
                         isActive
@@ -168,9 +169,9 @@ export function ActivityWizard({
             </span>
           </div>
 
-          <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-[var(--ink)]">
+          <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-[var(--ink)]">
             {activity.title}
-          </h2>
+          </h1>
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
             {activity.plainEnglishSummary}
           </p>
@@ -183,19 +184,25 @@ export function ActivityWizard({
           {/* Descriptors */}
           <div className="mt-8">
             <div className="flex items-baseline justify-between border-b border-[var(--rule-strong)] pb-2">
-              <h3 className="text-sm font-semibold text-[var(--ink)]">
+              <h2 id="descriptor-heading" className="text-sm font-semibold text-[var(--ink)]">
                 Choose what best matches most days
-              </h3>
+              </h2>
               <span className="font-mono text-xs text-[var(--ink-muted)]">Points</span>
             </div>
 
-            <div className="divide-y divide-[var(--rule)] border-b border-[var(--rule)]">
+            <div
+              role="radiogroup"
+              aria-labelledby="descriptor-heading"
+              className="divide-y divide-[var(--rule)] border-b border-[var(--rule)]"
+            >
               {activity.descriptors.map((desc) => {
                 const selected = current.selectedDescriptorId === desc.id;
                 return (
                   <button
                     key={desc.id}
                     type="button"
+                    role="radio"
+                    aria-checked={selected}
                     onClick={() => patch({ selectedDescriptorId: desc.id })}
                     className={`flex w-full items-start justify-between gap-4 px-2 py-4 text-left transition ${
                       selected ? 'bg-[var(--wash)]' : 'hover:bg-[var(--wash)]/50'
@@ -296,10 +303,11 @@ export function ActivityWizard({
           {/* Notes & Examples */}
           <div className="mt-8 grid gap-5 border-t border-[var(--rule)] pt-7 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-[var(--ink)]">
+              <label htmlFor="pip-frequency" className="block text-sm font-medium text-[var(--ink)]">
                 How often does this happen?
               </label>
               <input
+                id="pip-frequency"
                 type="text"
                 value={current.frequencyNote}
                 onChange={(e) => patch({ frequencyNote: e.target.value })}
@@ -309,10 +317,11 @@ export function ActivityWizard({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[var(--ink)]">
+              <label htmlFor="pip-aids" className="block text-sm font-medium text-[var(--ink)]">
                 Aids or appliances used
               </label>
               <input
+                id="pip-aids"
                 type="text"
                 value={current.aidsUsed}
                 onChange={(e) => patch({ aidsUsed: e.target.value })}
@@ -334,10 +343,11 @@ export function ActivityWizard({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-[var(--ink)]">
+              <label htmlFor="pip-help" className="block text-sm font-medium text-[var(--ink)]">
                 Help, prompting, or supervision from another person
               </label>
               <input
+                id="pip-help"
                 type="text"
                 value={current.helpNeeded}
                 onChange={(e) => patch({ helpNeeded: e.target.value })}
@@ -347,10 +357,11 @@ export function ActivityWizard({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-[var(--ink)]">
+              <label htmlFor="pip-bad-day" className="block text-sm font-medium text-[var(--ink)]">
                 Concrete example of a bad day
               </label>
               <textarea
+                id="pip-bad-day"
                 rows={3}
                 value={current.badDayNote}
                 onChange={(e) => patch({ badDayNote: e.target.value })}
@@ -375,6 +386,9 @@ export function ActivityWizard({
               {copied ? 'Copied to clipboard' : 'Copy paragraph'}
             </button>
           </div>
+          <span role="status" aria-live="polite" className="sr-only">
+            {copied ? 'Draft paragraph copied to clipboard.' : ''}
+          </span>
           <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">{draft}</p>
         </section>
 

@@ -132,6 +132,8 @@ export function SummaryExport({
 
   return (
     <div className="space-y-12">
+      <h1 className="sr-only">PIP2 Draft, Supporting Evidence, and UK Benefits Summary</h1>
+
       {/* Editorial Ledger Score Summary */}
       <section className="grid gap-8 border-y-2 border-[var(--rule-strong)] py-6 sm:grid-cols-2 sm:divide-x sm:divide-[var(--rule)]">
         <div className="sm:pr-8">
@@ -181,7 +183,14 @@ export function SummaryExport({
             <input type="file" accept="application/json" onChange={handleImportJson} className="hidden" />
           </label>
         </div>
-        {importError && <p className="w-full text-xs font-medium text-[var(--warn)]">{importError}</p>}
+        <span role="status" aria-live="polite" className="sr-only">
+          {copiedAll ? 'Full PIP2 draft copied to clipboard.' : ''}
+        </span>
+        {importError && (
+          <p role="alert" className="w-full text-xs font-medium text-[var(--warn)]">
+            {importError}
+          </p>
+        )}
       </section>
 
       {/* Structured PIP2 Draft */}

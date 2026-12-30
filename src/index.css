@@ -20,6 +20,7 @@
   --positive-soft: #b2ccbf;
   --warn: #853d04;
   --warn-soft: #d7d0bc;
+  --focus-ring: #16132b;
 }
 
 .dark {
@@ -41,6 +42,7 @@
   --positive-soft: rgba(124, 226, 176, 0.12);
   --warn: #f6b967;
   --warn-soft: rgba(246, 185, 103, 0.12);
+  --focus-ring: #f6b967;
 }
 
 @layer base {
@@ -67,7 +69,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #d97706;
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
 }
