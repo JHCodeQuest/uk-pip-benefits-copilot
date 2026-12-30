@@ -16,11 +16,25 @@ Many eligible UK claimants are rejected for PIP because the DWP assesses applica
 - **Supporting Evidence Checklist:** Suggests practical evidence to gather (GP summaries, prescription lists, carer statements, symptom diaries).
 - **Wider UK Benefits Check:** Flags potential eligibility for Attendance Allowance, Carer's Allowance, Blue Badge, and Council Tax reductions.
 
-## Planned Stack
+## Getting Started
 
-- **Frontend:** Next.js / React + Tailwind CSS (accessible, WCAG AA compliant, low-cognitive-load UI)
-- **AI / Logic:** Deterministic DWP descriptor rule engine + LLM drafting layer
-- **Privacy:** Local-first / session-only by default (no sensitive health data stored server-side)
+```bash
+npm install
+npm run dev
+```
+
+Run tests and production build:
+
+```bash
+npm test
+npm run build
+```
+
+## Tech Stack
+
+- **Frontend:** Vite + React 19 + TypeScript + Tailwind CSS v4 (accessible, low-cognitive-load UI)
+- **Rules & Drafting:** Deterministic UK DWP 12-activity PIP descriptor engine + Regulation 4(2A) reliability criteria + Vitest suite
+- **Privacy:** 100% local-first (`localStorage` only, one-click wipe, local JSON backup/restore — zero data sent to servers)
 
 ## Documentation
 
