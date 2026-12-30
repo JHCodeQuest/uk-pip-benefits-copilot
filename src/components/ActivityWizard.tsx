@@ -1,12 +1,4 @@
 import { useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Copy,
-  Lightbulb,
-} from 'lucide-react';
 import { PIP_ACTIVITIES } from '../data/pipActivities';
 import {
   EMPTY_RELIABILITY,
@@ -120,118 +112,84 @@ export function ActivityWizard({
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
-      {/* Quiet Structural Sidebar */}
-      <aside className="lg:sticky lg:top-28 lg:self-start">
-        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3">
-          <div className="mb-3 flex items-center justify-between px-2">
-            <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-              Activities
-            </span>
-            <span className="font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
-              {Object.values(responses).filter((r) => r.selectedDescriptorId).length}/12
-            </span>
-          </div>
+    <div className="grid gap-10 lg:grid-cols-[240px_1fr]">
+      {/* Table of Contents Index (Borderless Editorial Style) */}
+      <aside className="lg:sticky lg:top-8 lg:self-start">
+        <div className="space-y-6">
+          {(['daily_living', 'mobility'] as const).map((comp) => (
+            <div key={comp}>
+              <p className="mb-2 border-b border-[var(--rule)] pb-1.5 text-xs font-semibold text-[var(--ink)]">
+                {comp === 'daily_living' ? 'Daily Living (1–10)' : 'Mobility (11–12)'}
+              </p>
+              <nav className="space-y-0.5">
+                {PIP_ACTIVITIES.map((item, idx) => {
+                  if (item.component !== comp) return null;
+                  const resp = responses[item.id];
+                  const desc = item.descriptors.find((d) => d.id === resp?.selectedDescriptorId);
+                  const pts = resp?.overHalfDays && desc ? desc.points : 0;
+                  const isActive = idx === activeIndex;
+                  const isDone = Boolean(resp?.selectedDescriptorId);
 
-          <div className="space-y-4">
-            {(['daily_living', 'mobility'] as const).map((comp) => (
-              <div key={comp}>
-                <p className="mb-1 px-2 font-mono text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
-                  {comp === 'daily_living' ? 'Daily Living (01–10)' : 'Mobility (11–12)'}
-                </p>
-                <nav className="space-y-0.5">
-                  {PIP_ACTIVITIES.map((item, idx) => {
-                    if (item.component !== comp) return null;
-                    const resp = responses[item.id];
-                    const desc = item.descriptors.find((d) => d.id === resp?.selectedDescriptorId);
-                    const pts = resp?.overHalfDays && desc ? desc.points : 0;
-                    const isActive = idx === activeIndex;
-                    const isDone = Boolean(resp?.selectedDescriptorId);
-
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => onSelectIndex(idx)}
-                        className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition ${
-                          isActive
-                            ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]'
-                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
-                        }`}
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span
-                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                              isActive
-                                ? 'bg-[var(--accent)]'
-                                : isDone
-                                  ? 'bg-emerald-500'
-                                  : 'bg-[var(--border-strong)]'
-                            }`}
-                          />
-                          <span className="truncate">{item.title}</span>
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onSelectIndex(idx)}
+                      className={`flex w-full items-baseline justify-between gap-2 border-l-2 py-1.5 pl-3 pr-1 text-left text-xs transition ${
+                        isActive
+                          ? 'border-[var(--rule-strong)] font-semibold text-[var(--ink)]'
+                          : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--rule)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {item.number}. {item.title}
+                      </span>
+                      {isDone && (
+                        <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+                          {pts}
                         </span>
-                        {isDone && (
-                          <span className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
-                            {pts}p
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-            ))}
-          </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          ))}
         </div>
-        <p className="mt-2.5 hidden px-1 font-mono text-[10px] text-[var(--text-muted)] lg:block">
-          Tip: <kbd className="rounded border border-[var(--border-hairline)] px-1 py-0.5">Alt</kbd> +{' '}
-          <kbd className="rounded border border-[var(--border-hairline)] px-1 py-0.5">&larr;</kbd>{' '}
-          <kbd className="rounded border border-[var(--border-hairline)] px-1 py-0.5">&rarr;</kbd> to switch
-        </p>
       </aside>
 
-      {/* Main Activity Workbench */}
-      <div className="min-w-0 space-y-6">
-        <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-7">
-          {/* Header Meta */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
-            <span className="font-mono text-xs font-medium text-[var(--accent-text)]">
-              {activity.pip2Question}
-            </span>
-            <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-              {String(activity.number).padStart(2, '0')} / 12
+      {/* Main Activity Sheet */}
+      <div className="min-w-0 space-y-10">
+        <section>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[var(--ink-muted)]">
+            <span>{activity.pip2Question}</span>
+            <span className="font-mono tabular-nums">
+              Activity {activity.number} of {PIP_ACTIVITIES.length}
             </span>
           </div>
 
-          <h2 className="mt-4 text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+          <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-[var(--ink)]">
             {activity.title}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
             {activity.plainEnglishSummary}
           </p>
 
-          {/* GOV.UK-style left-accented guidance */}
-          <div className="mt-4 flex gap-3 border-l-2 border-[var(--accent)] bg-[var(--bg-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" />
-            <p>
-              <strong className="font-semibold text-[var(--text-primary)]">What DWP checks:</strong>{' '}
-              {activity.dwpFocusTip}
-            </p>
+          <div className="mt-5 border-l-2 border-[var(--rule-strong)] bg-[var(--wash)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            <strong className="font-medium text-[var(--ink)]">What DWP looks for:</strong>{' '}
+            {activity.dwpFocusTip}
           </div>
 
-          {/* Descriptor Selection — Structured Hairline Rows */}
-          <div className="mt-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold tracking-wide text-[var(--text-secondary)] uppercase">
-                Select matching descriptor
+          {/* Descriptors */}
+          <div className="mt-8">
+            <div className="flex items-baseline justify-between border-b border-[var(--rule-strong)] pb-2">
+              <h3 className="text-sm font-semibold text-[var(--ink)]">
+                Choose what best matches most days
               </h3>
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                Indicative pts
-              </span>
+              <span className="font-mono text-xs text-[var(--ink-muted)]">Points</span>
             </div>
 
-            <div className="mt-2.5 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-lg border border-[var(--border-hairline)]">
+            <div className="divide-y divide-[var(--rule)] border-b border-[var(--rule)]">
               {activity.descriptors.map((desc) => {
                 const selected = current.selectedDescriptorId === desc.id;
                 return (
@@ -239,37 +197,30 @@ export function ActivityWizard({
                     key={desc.id}
                     type="button"
                     onClick={() => patch({ selectedDescriptorId: desc.id })}
-                    className={`flex w-full items-start justify-between gap-4 p-3.5 text-left transition ${
-                      selected
-                        ? 'bg-[var(--accent-soft)]'
-                        : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)]'
+                    className={`flex w-full items-start justify-between gap-4 px-2 py-4 text-left transition ${
+                      selected ? 'bg-[var(--wash)]' : 'hover:bg-[var(--wash)]/50'
                     }`}
                   >
-                    <div className="flex min-w-0 items-start gap-3">
+                    <div className="flex min-w-0 items-start gap-3.5">
                       <span
-                        className={`mt-0.5 inline-flex h-5 w-7 shrink-0 items-center justify-center rounded font-mono text-[11px] font-semibold uppercase ${
-                          selected
-                            ? 'bg-[var(--accent)] text-white dark:text-slate-950'
-                            : 'border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                        aria-hidden="true"
+                        className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                          selected ? 'border-[var(--ink)]' : 'border-[var(--ink-muted)]'
                         }`}
                       >
-                        {desc.id}
+                        {selected && <span className="h-2 w-2 rounded-full bg-[var(--ink)]" />}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                        <p className="text-sm font-medium text-[var(--ink)]">
                           {desc.plainEnglish}
                         </p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                          {desc.text}
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
+                          Descriptor {desc.id.toUpperCase()}: {desc.text}
                         </p>
                       </div>
                     </div>
-                    <span
-                      className={`shrink-0 font-mono text-xs font-semibold tabular-nums ${
-                        selected ? 'text-[var(--accent-text)]' : 'text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      +{desc.points}
+                    <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-[var(--ink-secondary)]">
+                      {desc.points} pts
                     </span>
                   </button>
                 );
@@ -277,53 +228,53 @@ export function ActivityWizard({
             </div>
           </div>
 
-          {/* 50% Rule Toggle */}
-          <div className="mt-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3">
+          {/* 50% Rule */}
+          <div className="mt-6">
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
                 checked={current.overHalfDays}
                 onChange={(e) => patch({ overHalfDays: e.target.checked })}
-                className="mt-0.5 h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                className="mt-1 h-4 w-4 accent-[var(--ink)]"
               />
-              <span className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                <strong className="font-semibold text-[var(--text-primary)]">
+              <span className="text-sm text-[var(--ink-secondary)]">
+                <strong className="font-medium text-[var(--ink)]">
                   Applies on more than 50% of days
                 </strong>{' '}
-                — Required for a descriptor to count toward your PIP score over a 12-month period.
+                — Required under PIP rules for a descriptor to score over a 12-month period.
               </span>
             </label>
           </div>
 
           {/* Reliability Criteria */}
-          <div className="mt-6 border-t border-[var(--border-hairline)] pt-6">
-            <h3 className="text-xs font-semibold tracking-wide text-[var(--text-secondary)] uppercase">
-              Reliability Criteria &middot; Regulation 4(2A)
+          <div className="mt-8 border-t border-[var(--rule)] pt-7">
+            <h3 className="text-sm font-semibold text-[var(--ink)]">
+              Reliability check (Regulation 4(2A))
             </h3>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              If you cannot complete this task reliably across all four rules below, DWP must
-              treat you as unable to do it.
+            <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+              Tick any barrier that applies when you attempt this task. If you cannot complete it
+              reliably, DWP must treat you as unable to do it.
             </p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {RELIABILITY_ITEMS.map((item) => {
                 const checked = current.reliability[item.key];
                 return (
                   <label
                     key={item.key}
-                    className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-3 transition ${
+                    className={`flex cursor-pointer items-start gap-3 rounded-[3px] border p-3.5 transition ${
                       checked
-                        ? 'border-amber-500/60 bg-amber-500/10'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)]'
+                        ? 'border-[var(--warn)] bg-[var(--warn-soft)]'
+                        : 'border-[var(--rule)] bg-[var(--sheet)] hover:border-[var(--ink-muted)]'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleReliability(item.key)}
-                      className="mt-0.5 h-4 w-4 rounded accent-amber-500"
+                      className="mt-0.5 h-4 w-4 accent-[var(--warn)]"
                     />
-                    <span className="text-xs text-[var(--text-secondary)]">
-                      <strong className="block font-semibold text-[var(--text-primary)]">
+                    <span className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                      <strong className="block text-sm font-medium text-[var(--ink)]">
                         {item.title}
                       </strong>
                       {item.desc}
@@ -334,34 +285,31 @@ export function ActivityWizard({
             </div>
 
             {reliabilityTriggeredOnZero && (
-              <div className="mt-3 flex gap-3 border-l-2 border-amber-500 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)]">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                <p>
-                  <strong>Reliability check:</strong> You chose a 0-point descriptor, but flagged a
-                  reliability barrier above. Consider selecting a descriptor that reflects the aids,
-                  prompting, or help you genuinely need to do this reliably.
-                </p>
+              <div className="mt-4 border-l-2 border-[var(--warn)] bg-[var(--warn-soft)] px-4 py-3 text-sm leading-relaxed text-[var(--ink)]">
+                <strong>Reliability note:</strong> You selected a 0-point option, but ticked a
+                reliability barrier above. Consider selecting a descriptor above that reflects the
+                aids, prompting, or help you need to do this reliably.
               </div>
             )}
           </div>
 
-          {/* Structured Notes */}
-          <div className="mt-6 grid gap-4 border-t border-[var(--border-hairline)] pt-6 sm:grid-cols-2">
+          {/* Notes & Examples */}
+          <div className="mt-8 grid gap-5 border-t border-[var(--rule)] pt-7 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-secondary)]">
-                Frequency (good vs. bad days)
+              <label className="block text-sm font-medium text-[var(--ink)]">
+                How often does this happen?
               </label>
               <input
                 type="text"
                 value={current.frequencyNote}
                 onChange={(e) => patch({ frequencyNote: e.target.value })}
                 placeholder="e.g. 5–6 days a week"
-                className="mt-1.5 w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+              <label className="block text-sm font-medium text-[var(--ink)]">
                 Aids or appliances used
               </label>
               <input
@@ -369,7 +317,7 @@ export function ActivityWizard({
                 value={current.aidsUsed}
                 onChange={(e) => patch({ aidsUsed: e.target.value })}
                 placeholder="e.g. Perching stool, grab rail"
-                className="mt-1.5 w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {activity.exampleAids.map((aid) => (
@@ -377,7 +325,7 @@ export function ActivityWizard({
                     key={aid}
                     type="button"
                     onClick={() => appendAid(aid)}
-                    className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+                    className="rounded-[2px] border border-[var(--rule)] bg-[var(--wash)] px-2 py-0.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--ink-muted)] hover:text-[var(--ink)]"
                   >
                     + {aid}
                   </button>
@@ -386,20 +334,20 @@ export function ActivityWizard({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[var(--text-secondary)]">
-                Help, prompting, or supervision needed
+              <label className="block text-sm font-medium text-[var(--ink)]">
+                Help, prompting, or supervision from another person
               </label>
               <input
                 type="text"
                 value={current.helpNeeded}
                 onChange={(e) => patch({ helpNeeded: e.target.value })}
                 placeholder="e.g. My partner reminds me to eat, checks the hob is off, or steadies me."
-                className="mt-1.5 w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+              <label className="block text-sm font-medium text-[var(--ink)]">
                 Concrete example of a bad day
               </label>
               <textarea
@@ -407,64 +355,55 @@ export function ActivityWizard({
                 value={current.badDayNote}
                 onChange={(e) => patch({ badDayNote: e.target.value })}
                 placeholder="e.g. Last week I dropped a hot pan due to hand tremors and had to rest for two hours."
-                className="mt-1.5 w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 w-full rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--rule-strong)] focus:outline-none"
               />
             </div>
           </div>
         </section>
 
-        {/* Live PIP2 Draft Output */}
-        <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-              <h3 className="font-mono text-xs font-semibold tracking-wide text-[var(--text-primary)] uppercase">
-                Live Draft &middot; {activity.pip2Question}
-              </h3>
-            </div>
+        {/* Live Draft Sheet */}
+        <section className="border-t-2 border-[var(--rule-strong)] bg-[var(--sheet)] p-6 shadow-2xs">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="font-serif text-base font-medium text-[var(--ink)]">
+              Draft paragraph — {activity.pip2Question}
+            </h3>
             <button
               type="button"
               onClick={handleCopyDraft}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
+              className="text-xs font-medium text-[var(--ink)] underline underline-offset-4 hover:opacity-75"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? 'Copied to clipboard' : 'Copy paragraph'}
             </button>
           </div>
-          <p className="mt-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5 text-sm leading-relaxed text-[var(--text-primary)]">
-            {draft}
-          </p>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">{draft}</p>
         </section>
 
-        {/* Bottom Step Controls */}
-        <div className="flex items-center justify-between gap-4">
+        {/* Step Controls */}
+        <div className="flex items-center justify-between gap-4 border-t border-[var(--rule)] pt-6">
           <button
             type="button"
             disabled={activeIndex === 0}
             onClick={() => onSelectIndex(activeIndex - 1)}
-            className="inline-flex items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-[3px] border border-[var(--rule)] bg-[var(--sheet)] px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--ink-muted)] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Previous
+            &larr; Previous
           </button>
 
           {activeIndex < PIP_ACTIVITIES.length - 1 ? (
             <button
               type="button"
               onClick={() => onSelectIndex(activeIndex + 1)}
-              className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] dark:text-slate-950"
+              className="rounded-[3px] bg-[var(--action-bg)] px-5 py-2 text-sm font-medium text-[var(--action-fg)] transition hover:bg-[var(--action-bg-hover)]"
             >
-              Next Activity
-              <ArrowRight className="h-4 w-4" />
+              Next Activity &rarr;
             </button>
           ) : (
             <button
               type="button"
               onClick={onFinish}
-              className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] dark:text-slate-950"
+              className="rounded-[3px] bg-[var(--action-bg)] px-5 py-2 text-sm font-medium text-[var(--action-fg)] transition hover:bg-[var(--action-bg-hover)]"
             >
-              Review Full Draft &amp; Benefits
-              <ArrowRight className="h-4 w-4" />
+              Review Full Draft &amp; Benefits &rarr;
             </button>
           )}
         </div>

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Monitor, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { ActivityWizard } from './components/ActivityWizard';
 import { EligibilityStep } from './components/EligibilityStep';
 import { SummaryExport } from './components/SummaryExport';
-import { useTheme, type ThemePreference } from './hooks/useTheme';
+import { useTheme } from './hooks/useTheme';
 import { calculateScores, createDefaultSession } from './engine/pipEngine';
 import type { ActivityResponse, AssessmentSession } from './types/pip';
 
@@ -25,17 +25,22 @@ function loadSession(): AssessmentSession {
   return createDefaultSession();
 }
 
-const THEME_OPTIONS: { id: ThemePreference; label: string; icon: typeof Sun }[] = [
-  { id: 'light', label: 'Light theme', icon: Sun },
-  { id: 'dark', label: 'Dark theme', icon: Moon },
-  { id: 'system', label: 'System theme', icon: Monitor },
-];
-
 export function App() {
   const [session, setSession] = useState<AssessmentSession>(loadSession);
   const [tab, setTab] = useState<Tab>('eligibility');
   const [activeActivityIndex, setActiveActivityIndex] = useState(0);
   const { preference, setPreference } = useTheme();
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
+  );
+
+  useEffect(() => {
+    const sync = () => setIsDark(document.documentElement.classList.contains('dark'));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [preference]);
 
   useEffect(() => {
     try {
@@ -66,7 +71,7 @@ export function App() {
   const handleWipeData = () => {
     if (
       !window.confirm(
-        'Wipe all saved PIP answers from this browser? This cannot be undone unless you saved a backup file.',
+        'Clear all saved PIP answers from this browser? This cannot be undone unless you saved a backup file.',
       )
     ) {
       return;
@@ -77,104 +82,62 @@ export function App() {
     setTab('eligibility');
   };
 
+  const toggleTheme = () => {
+    setPreference(isDark ? 'light' : 'dark');
+  };
+
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-150">
-      {/* Top Bar — Quiet Chrome */}
-      <header className="no-print sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--accent-text)]">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-                  UK PIP Co-Pilot
-                </span>
-                <span className="hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)] sm:inline-block">
-                  LOCAL-ONLY
-                </span>
-              </div>
-              <p className="hidden text-xs text-[var(--text-muted)] md:block">
-                DWP PIP2 drafting workbench &amp; UK benefits guide
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Live Tabular Score Readout */}
-            <div
-              className="flex items-center gap-2.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs tabular-nums"
-              title="Indicative points (8+ Standard, 12+ Enhanced)"
-            >
-              <span className="text-[var(--text-secondary)]">
-                DL{' '}
-                <strong className="font-semibold text-[var(--text-primary)]">
-                  {String(scores.dailyLiving.points).padStart(2, '0')}
-                </strong>
-              </span>
-              <span className="text-[var(--border-strong)]">/</span>
-              <span className="text-[var(--text-secondary)]">
-                MOB{' '}
-                <strong className="font-semibold text-[var(--text-primary)]">
-                  {String(scores.mobility.points).padStart(2, '0')}
-                </strong>
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+      {/* Masthead */}
+      <header className="no-print border-b border-[var(--rule)] bg-[var(--paper)]">
+        <div className="mx-auto max-w-5xl px-5 sm:px-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-[var(--rule-strong)] py-5">
+            <div className="flex items-baseline gap-3">
+              <button
+                type="button"
+                onClick={() => setTab('eligibility')}
+                className="font-serif text-xl font-medium tracking-tight text-[var(--ink)] sm:text-2xl"
+              >
+                UK PIP &amp; Benefits Co-Pilot
+              </button>
+              <span className="hidden text-xs text-[var(--ink-muted)] sm:inline">
+                Private browser workbench
               </span>
             </div>
 
-            {/* Segmented Theme Switcher */}
-            <div
-              role="group"
-              aria-label="Theme"
-              className="inline-flex items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5"
-            >
-              {THEME_OPTIONS.map((opt) => {
-                const Icon = opt.icon;
-                const active = preference === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    aria-label={opt.label}
-                    aria-pressed={active}
-                    title={opt.label}
-                    onClick={() => setPreference(opt.id)}
-                    className={`rounded-[5px] p-1.5 transition ${
-                      active
-                        ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs ring-1 ring-[var(--border-hairline)]'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-5 text-xs">
+              <span className="hidden font-mono tabular-nums text-[var(--ink-secondary)] md:inline">
+                Daily Living <strong className="font-medium text-[var(--ink)]">{scores.dailyLiving.points}</strong>
+                {' · '}
+                Mobility <strong className="font-medium text-[var(--ink)]">{scores.mobility.points}</strong>
+              </span>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
+              >
+                {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                <span>{isDark ? 'Light' : 'Dark'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleWipeData}
+                className="text-[var(--ink-muted)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
+              >
+                Clear data
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={handleWipeData}
-              title="Wipe all saved answers from this browser"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-red-400/50 hover:text-red-600 dark:hover:text-red-400"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Wipe</span>
-            </button>
           </div>
-        </div>
 
-        {/* Underline Step Navigation (Linear / Stripe style) */}
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <nav className="-mb-px flex gap-6 overflow-x-auto" aria-label="Workspace steps">
+          {/* Section Navigation */}
+          <nav className="-mb-px flex gap-8 overflow-x-auto" aria-label="Sections">
             {[
-              { id: 'eligibility', num: '01', label: 'Eligibility & Mode' },
-              {
-                id: 'activities',
-                num: '02',
-                label: 'PIP Activities',
-                meta: `${completedCount}/12`,
-              },
-              { id: 'summary', num: '03', label: 'Draft, Evidence & Benefits' },
+              { id: 'eligibility', label: 'Eligibility & Setup' },
+              { id: 'activities', label: `12 PIP Activities (${completedCount}/12)` },
+              { id: 'summary', label: 'Draft, Evidence & Benefits' },
             ].map((item) => {
               const active = tab === item.id;
               return (
@@ -182,21 +145,13 @@ export function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id as Tab)}
-                  className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-2.5 text-xs font-medium transition sm:text-sm ${
+                  className={`whitespace-nowrap border-b-2 py-3 text-sm transition ${
                     active
-                      ? 'border-[var(--accent)] text-[var(--text-primary)]'
-                      : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--rule-strong)] font-medium text-[var(--ink)]'
+                      : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
                   }`}
                 >
-                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                    {item.num}
-                  </span>
-                  <span>{item.label}</span>
-                  {item.meta && (
-                    <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--text-secondary)]">
-                      {item.meta}
-                    </span>
-                  )}
+                  {item.label}
                 </button>
               );
             })}
@@ -204,8 +159,8 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Workspace */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      {/* Main Content */}
+      <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-12">
         {tab === 'eligibility' && (
           <EligibilityStep
             session={session}
@@ -246,20 +201,19 @@ export function App() {
         )}
       </main>
 
-      {/* Minimal Civic Footer */}
-      <footer className="no-print mt-12 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs leading-relaxed text-[var(--text-secondary)] sm:px-6 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-2xl">
-            <strong className="font-semibold text-[var(--text-primary)]">Independent drafting aid.</strong>{' '}
-            Not formal legal or welfare advice, and not affiliated with DWP or Social Security Scotland.
-            All answers remain in your browser.
+      {/* Footer */}
+      <footer className="no-print mt-16 border-t border-[var(--rule)]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-8 text-xs leading-relaxed text-[var(--ink-secondary)] sm:px-8 md:flex-row md:items-baseline md:justify-between">
+          <p className="max-w-xl">
+            Independent drafting aid — not formal legal or welfare advice, and not affiliated with
+            DWP or Social Security Scotland. Everything you type stays solely in this browser.
           </p>
-          <div className="flex flex-wrap items-center gap-4 font-medium text-[var(--accent-text)]">
+          <div className="flex flex-wrap gap-5 text-[var(--ink)]">
             <a
               href="https://www.citizensadvice.org.uk/benefits/sick-or-disabled-people-and-carers/pip/"
               target="_blank"
               rel="noreferrer"
-              className="hover:underline"
+              className="underline underline-offset-4 hover:opacity-75"
             >
               Citizens Advice
             </a>
@@ -267,7 +221,7 @@ export function App() {
               href="https://www.turn2us.org.uk/"
               target="_blank"
               rel="noreferrer"
-              className="hover:underline"
+              className="underline underline-offset-4 hover:opacity-75"
             >
               Turn2us
             </a>
@@ -275,7 +229,7 @@ export function App() {
               href="https://www.scope.org.uk/advice-and-support/personal-independence-payment-pip"
               target="_blank"
               rel="noreferrer"
-              className="hover:underline"
+              className="underline underline-offset-4 hover:opacity-75"
             >
               Scope UK
             </a>
